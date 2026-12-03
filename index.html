@@ -35,7 +35,8 @@
                             jupiter: '#E9C46A',
                             saturn: '#F4E285',
                             uranus: '#48CAE4',
-                            neptune: '#0077B6'
+                            neptune: '#0077B6',
+                            pluto: '#D4A373'
                         }
                     }
                 }
@@ -177,16 +178,48 @@
             <!-- Canvas Container for Solar System Orbits Map -->
             <div id="canvas-wrapper" class="flex-1 w-full h-full relative cursor-grab active:cursor-grabbing overflow-hidden">
                 <canvas id="solarCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Floating Zoom, Pan & View Presets HUD -->
+                <div class="absolute right-4 top-24 sm:top-20 z-10 flex flex-col gap-2 pointer-events-auto">
+                    <!-- Zoom Controls Card -->
+                    <div class="bg-space-800/95 border border-gray-700/80 rounded-2xl p-1.5 shadow-xl backdrop-blur-md flex flex-col items-center gap-1">
+                        <button onclick="zoomMapBy(1.3)" class="p-2 hover:bg-space-700 rounded-xl text-gray-200 hover:text-amber-400 transition" title="Zoom In (+)">
+                            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                        </button>
+                        <div id="zoom-level-display" class="text-[10px] font-mono font-bold text-amber-400 py-1 px-1.5 select-none">100%</div>
+                        <button onclick="zoomMapBy(1 / 1.3)" class="p-2 hover:bg-space-700 rounded-xl text-gray-200 hover:text-amber-400 transition" title="Zoom Out (-)">
+                            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                        </button>
+                        <div class="w-6 h-px bg-gray-700/80 my-0.5"></div>
+                        <button onclick="resetCameraView()" class="p-2 hover:bg-space-700 rounded-xl text-gray-200 hover:text-emerald-400 transition" title="Reset View (Fit All)">
+                            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- View Presets & Labels Toggle Card -->
+                    <div class="bg-space-800/95 border border-gray-700/80 rounded-2xl p-1.5 shadow-xl backdrop-blur-md flex flex-col gap-1">
+                        <button onclick="focusInnerSystem()" id="preset-inner-btn" class="px-2.5 py-1.5 hover:bg-space-700 rounded-xl text-[10px] font-semibold text-gray-200 hover:text-amber-400 transition text-center" title="Zoom in closely on Mercury, Venus, Earth & Mars">
+                            Inner System
+                        </button>
+                        <button onclick="resetCameraView()" id="preset-full-btn" class="px-2.5 py-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-xl text-[10px] font-semibold transition text-center" title="Frame full Solar System out to Pluto">
+                            Full System
+                        </button>
+                        <div class="w-full h-px bg-gray-700/80 my-0.5"></div>
+                        <button onclick="toggleMapLabels()" id="toggle-labels-btn" class="px-2.5 py-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-xl text-[10px] font-semibold transition flex items-center justify-center gap-1" title="Toggle Planet & AU Labels">
+                            <i data-lucide="tag" class="w-3 h-3"></i> Labels
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Map Bottom Bar Controls matching wireframe mockup -->
-            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-4 bg-space-800/95 border border-gray-700/80 px-5 py-3 rounded-2xl shadow-2xl backdrop-blur-md max-w-[90%] sm:max-w-auto">
-                <button onclick="focusRandomPlanet()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs shadow-lg transition flex items-center gap-2">
+            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 sm:gap-4 bg-space-800/95 border border-gray-700/80 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-2xl backdrop-blur-md max-w-[95%] sm:max-w-auto">
+                <button onclick="focusRandomPlanet()" class="px-3.5 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs shadow-lg transition flex items-center gap-2 shrink-0">
                     <i data-lucide="compass" class="w-4 h-4"></i> Explore the system
                 </button>
-                <div class="h-5 w-px bg-gray-700"></div>
-                <div class="flex items-center gap-2 text-xs font-medium text-gray-300">
-                    <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-amber-400"></i> Click planet to inspect
+                <div class="h-5 w-px bg-gray-700 hidden sm:block"></div>
+                <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-gray-300">
+                    <i data-lucide="move" class="w-4 h-4 text-amber-400"></i> Scroll to zoom · Drag to pan · Click planet
                 </div>
             </div>
         </section>
@@ -321,7 +354,7 @@
                             <!-- Object A Circle Container -->
                             <div class="flex flex-col items-center justify-center text-center">
                                 <div id="circle-container-a" class="flex items-center justify-center transition-all duration-500">
-                                    <div id="visual-circle-a" class="rounded-full shadow-2xl transition-all duration-500 border-2 border-white/20"></div>
+                                    <div id="visual-circle-a" class="flex items-center justify-center transition-all duration-500"></div>
                                 </div>
                                 <span id="visual-name-a" class="text-xs font-bold text-white mt-3">Earth</span>
                             </div>
@@ -329,7 +362,7 @@
                             <!-- Object B Circle Container -->
                             <div class="flex flex-col items-center justify-center text-center">
                                 <div id="circle-container-b" class="flex items-center justify-center transition-all duration-500">
-                                    <div id="visual-circle-b" class="rounded-full shadow-2xl transition-all duration-500 border-2 border-white/20"></div>
+                                    <div id="visual-circle-b" class="flex items-center justify-center transition-all duration-500"></div>
                                 </div>
                                 <span id="visual-name-b" class="text-xs font-bold text-white mt-3">Mars</span>
                             </div>
@@ -524,6 +557,19 @@
                 orbitRadiusPx: 330,
                 speed: 0.003,
                 desc: 'Neptune is the eighth and farthest known solar planet from the Sun. It is a dark, cold ice giant whipped by supersonic winds.'
+            },
+            {
+                id: 'pluto',
+                name: 'Pluto',
+                type: 'Dwarf Planet',
+                color: '#D4A373',
+                radiusKM: 1188.3,
+                distSunAU: 39.48,
+                orbitalDays: 90560,
+                moons: 5,
+                orbitRadiusPx: 375,
+                speed: 0.002,
+                desc: 'Pluto is a dwarf planet in the Kuiper belt, a ring of bodies beyond the orbit of Neptune. It features a heart-shaped nitrogen glacier named Tombaugh Regio.'
             }
         ];
 
@@ -532,567 +578,973 @@
         const AU_TO_KM = 149597870.7;
 
         // APP STATE
-        let activeTab = 'tab-map';
-        let isFastForwarding = false;
-        let animationFrameId = null;
-        let simTimeOffset = 0; // Days passed
+        let currentTab = 'tab-map';
         let distanceReference = 'Sun'; // 'Sun' or 'Earth'
-        let distanceUnit = 'KM'; // 'KM' or 'Mi'
-        let comparatorUnit = 'KM';
-        let selectedPlanetForModal = null;
+        let distanceUnit = 'KM';      // 'KM' or 'Mi'
+        let comparatorUnit = 'KM';    // 'KM' or 'Mi'
+        let isFastForwarding = false;
+        let simDate = new Date('2026-10-30T00:00:00');
+        let simTimeOffset = 0;        // Days offset for smooth orbital motion
+        let selectedModalPlanet = null;
 
-        // CANVAS STATE
-        let canvas, ctx;
-        let canvasWidth, canvasHeight;
-        let planetPositions = [];
+        // CANVAS & CAMERA STATE (Interactive Zoom & Pan)
+        const canvas = document.getElementById('solarCanvas');
+        const ctx = canvas.getContext('2d');
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let renderedPlanetCoords = [];
 
-        // INITIALIZATION
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            initCanvas();
-            initComparatorSelects();
-            renderDistancesTable();
-            renderSizeComparison();
+        let cameraZoom = 1.0;
+        let targetZoom = 1.0;
+        let cameraOffsetX = 0;
+        let cameraOffsetY = 0;
+        let showMapLabels = true;
+        let isDraggingMap = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragMovedDistance = 0;
 
-            window.addEventListener('resize', handleCanvasResize);
-        });
+        const MIN_ZOOM = 0.45;
+        const MAX_ZOOM = 7.5;
+        const MAX_ORBIT_BASE_RADIUS = 720; // Spacious base radius extending out to Pluto at 39.48 AU
+
+        // Astronomically Proportional Orbit Curve (Power curve so terrestrial planets have clear breathing room while preserving vast outer expanses)
+        function getSpaciousOrbitRadius(au, baseScale) {
+            if (au <= 0) return 0;
+            // Normalized AU curve: (au / 39.48)^0.68 keeps Mercury-Mars cleanly separated while framing Jupiter through Pluto
+            const normalized = Math.pow(au / 39.48, 0.68);
+            return (36 + normalized * (MAX_ORBIT_BASE_RADIUS - 36)) * baseScale;
+        }
 
         // ==========================================
-        // NAVIGATION & THEME CONTROLS
+        // NAVIGATION, THEME & INITIALIZATION
         // ==========================================
         function switchTab(tabId) {
-            activeTab = tabId;
+            currentTab = tabId;
 
-            // Toggle visibility of sections
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(tabId).classList.remove('hidden');
-
-            // Toggle Header Tab Styles
-            const tabButtons = {
-                'tab-map': 'btn-tab-map',
-                'tab-distances': 'btn-tab-distances',
-                'tab-comparator': 'btn-tab-comparator'
-            };
-
-            Object.keys(tabButtons).forEach(key => {
-                const btn = document.getElementById(tabButtons[key]);
-                if (key === tabId) {
-                    btn.className = 'tab-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-space-900 shadow-sm transition';
-                } else {
-                    btn.className = 'tab-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-                }
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
             });
+            const targetSection = document.getElementById(tabId);
+            if (targetSection) targetSection.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-space-900', 'shadow-sm');
+                btn.classList.add('text-gray-400', 'hover:text-white');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-gray-400', 'hover:text-white');
+                activeBtn.classList.add('bg-amber-500', 'text-space-900', 'shadow-sm');
+            }
 
             if (tabId === 'tab-map') {
-                handleCanvasResize();
+                setTimeout(resizeCanvas, 20);
+            } else if (tabId === 'tab-distances') {
+                renderDistancesTable();
+            } else if (tabId === 'tab-comparator') {
+                renderSizeComparison();
             }
         }
 
         function toggleTheme() {
-            const body = document.getElementById('app-body');
-            document.documentElement.classList.toggle('dark');
-            if (document.documentElement.classList.contains('dark')) {
-                body.className = 'space-grid-dark text-gray-100 font-sans h-full transition-colors duration-300 flex flex-col overflow-hidden';
+            const htmlEl = document.documentElement;
+            const bodyEl = document.getElementById('app-body');
+            if (htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark');
+                bodyEl.classList.remove('space-grid-dark', 'text-gray-100');
+                bodyEl.classList.add('space-grid-light', 'text-gray-900');
+                showToast('Switched to Light Mode');
             } else {
-                body.className = 'space-grid-light text-gray-900 font-sans h-full transition-colors duration-300 flex flex-col overflow-hidden';
+                htmlEl.classList.add('dark');
+                bodyEl.classList.remove('space-grid-light', 'text-gray-900');
+                bodyEl.classList.add('space-grid-dark', 'text-gray-100');
+                showToast('Switched to Dark Mode');
             }
-            showToast('Theme mode toggled');
         }
 
         function toggleMobileMenu() {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-space-800 border border-gray-700 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all duration-300';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function updateZoomUI() {
+            const zoomDisplay = document.getElementById('zoom-level-display');
+            if (zoomDisplay) {
+                zoomDisplay.textContent = `${Math.round(targetZoom * 100)}%`;
+            }
+
+            const innerBtn = document.getElementById('preset-inner-btn');
+            const fullBtn = document.getElementById('preset-full-btn');
+            if (innerBtn && fullBtn) {
+                const isInner = targetZoom >= 2.8;
+                const isFull = Math.abs(targetZoom - 1.0) < 0.15 && Math.abs(cameraOffsetX) < 15 && Math.abs(cameraOffsetY) < 15;
+
+                innerBtn.className = isInner
+                    ? 'px-2.5 py-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-xl text-[10px] font-semibold transition text-center'
+                    : 'px-2.5 py-1.5 hover:bg-space-700 rounded-xl text-[10px] font-semibold text-gray-200 hover:text-amber-400 transition text-center';
+
+                fullBtn.className = isFull
+                    ? 'px-2.5 py-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-xl text-[10px] font-semibold transition text-center'
+                    : 'px-2.5 py-1.5 hover:bg-space-700 rounded-xl text-[10px] font-semibold text-gray-200 hover:text-amber-400 transition text-center';
+            }
+        }
+
+        function zoomMapBy(factor, pivotX = null, pivotY = null) {
+            const oldTarget = targetZoom;
+            targetZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, targetZoom * factor));
+            const actualFactor = targetZoom / oldTarget;
+
+            const px = pivotX !== null ? pivotX : canvasWidth / 2;
+            const py = pivotY !== null ? pivotY : canvasHeight / 2;
+
+            const centerX = canvasWidth / 2 + cameraOffsetX;
+            const centerY = canvasHeight / 2 + cameraOffsetY;
+            cameraOffsetX += (centerX - px) * (actualFactor - 1);
+            cameraOffsetY += (centerY - py) * (actualFactor - 1);
+
+            updateZoomUI();
+        }
+
+        function resetCameraView() {
+            targetZoom = 1.0;
+            cameraOffsetX = 0;
+            cameraOffsetY = 0;
+            updateZoomUI();
+            showToast('Framed Full Solar System');
+        }
+
+        function focusInnerSystem() {
+            targetZoom = 3.4;
+            cameraOffsetX = 0;
+            cameraOffsetY = 0;
+            updateZoomUI();
+            showToast('Focused on Inner Terrestrial Planets');
+        }
+
+        function toggleMapLabels() {
+            showMapLabels = !showMapLabels;
+            const btn = document.getElementById('toggle-labels-btn');
+            if (btn) {
+                btn.className = showMapLabels
+                    ? 'px-2.5 py-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-xl text-[10px] font-semibold transition flex items-center justify-center gap-1'
+                    : 'px-2.5 py-1.5 hover:bg-space-700 text-gray-400 rounded-xl text-[10px] font-semibold transition flex items-center justify-center gap-1';
+            }
         }
 
         // ==========================================
-        // VIEW 1: SOLAR SYSTEM ORBITS CANVAS MAP
+        // DATE & SIMULATION TIME CONTROLS
         // ==========================================
-        function initCanvas() {
-            canvas = document.getElementById('solarCanvas');
-            ctx = canvas.getContext('2d');
-            handleCanvasResize();
-
-            // Click listener for inspecting planets
-            canvas.addEventListener('click', handleCanvasClick);
-
-            // Start animation loop
-            requestAnimationFrame(drawSolarSystem);
+        function formatDateDisplay(dateObj) {
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            const yyyy = dateObj.getFullYear();
+            return `${mm}/${dd}/${yyyy}`;
         }
 
-        function handleCanvasResize() {
+        function formatDateInput(dateObj) {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function syncDateUI() {
+            const displayStr = formatDateDisplay(simDate);
+            const inputStr = formatDateInput(simDate);
+
+            const displayEl = document.getElementById('current-sim-date-display');
+            if (displayEl) displayEl.textContent = displayStr;
+
+            const mapPicker = document.getElementById('sim-date-picker');
+            if (mapPicker) mapPicker.value = inputStr;
+
+            const distPicker = document.getElementById('distance-date-picker');
+            if (distPicker) distPicker.value = inputStr;
+        }
+
+        function onDateInputChange(val) {
+            if (!val) return;
+            const newDate = new Date(val + 'T00:00:00');
+            const baseDate = new Date('2026-10-30T00:00:00');
+            simDate = newDate;
+            simTimeOffset = (simDate - baseDate) / (1000 * 60 * 60 * 24);
+            syncDateUI();
+            if (currentTab === 'tab-distances') renderDistancesTable();
+        }
+
+        function resetDateToNow() {
+            isFastForwarding = false;
+            const ffBtn = document.getElementById('ff-btn');
+            if (ffBtn) {
+                ffBtn.innerHTML = `<i data-lucide="fast-forward" class="w-3.5 h-3.5"></i> Fast-Forward Time`;
+                ffBtn.classList.remove('bg-amber-500', 'text-space-900');
+                ffBtn.classList.add('bg-emerald-600', 'text-white');
+                lucide.createIcons();
+            }
+            simDate = new Date('2026-10-30T00:00:00');
+            simTimeOffset = 0;
+            syncDateUI();
+            if (currentTab === 'tab-distances') renderDistancesTable();
+            showToast('Simulation reset to 10/30/2026');
+        }
+
+        function toggleFastForward() {
+            isFastForwarding = !isFastForwarding;
+            const ffBtn = document.getElementById('ff-btn');
+            if (isFastForwarding) {
+                ffBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause Simulation`;
+                ffBtn.classList.remove('bg-emerald-600', 'text-white');
+                ffBtn.classList.add('bg-amber-500', 'text-space-900');
+                showToast('Fast-forwarding orbital time...');
+            } else {
+                ffBtn.innerHTML = `<i data-lucide="fast-forward" class="w-3.5 h-3.5"></i> Fast-Forward Time`;
+                ffBtn.classList.remove('bg-amber-500', 'text-space-900');
+                ffBtn.classList.add('bg-emerald-600', 'text-white');
+                showToast('Simulation paused');
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // SOLAR SYSTEM CANVAS RENDERING & INTERACTION
+        // ==========================================
+        function resizeCanvas() {
             const wrapper = document.getElementById('canvas-wrapper');
-            if (!wrapper || !canvas) return;
+            if (!wrapper) return;
+            const dpr = window.devicePixelRatio || 1;
             canvasWidth = wrapper.clientWidth;
             canvasHeight = wrapper.clientHeight;
-            canvas.width = canvasWidth * window.devicePixelRatio;
-            canvas.height = canvasHeight * window.devicePixelRatio;
-            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            canvas.width = canvasWidth * dpr;
+            canvas.height = canvasHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         function drawSolarSystem() {
             ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-            const centerX = canvasWidth / 2;
-            const centerY = canvasHeight / 2;
+            // Smooth zoom interpolation
+            cameraZoom += (targetZoom - cameraZoom) * 0.16;
 
-            // Responsive Scaling Factor
-            const maxRadius = Math.min(canvasWidth, canvasHeight) * 0.42;
-            const scaleFactor = maxRadius / 340;
-
-            planetPositions = [];
-
-            // 1. Draw Sun in the Center
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, 18 * scaleFactor, 0, Math.PI * 2);
-            ctx.fillStyle = '#FF9F1C';
-            ctx.shadowColor = 'rgba(255, 159, 28, 0.8)';
-            ctx.shadowBlur = 25;
-            ctx.fill();
-            ctx.restore();
-
-            // Sun Label
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 11px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Sun', centerX, centerY + 30 * scaleFactor);
-
-            planetPositions.push({
-                planet: PLANETS[0],
-                x: centerX,
-                y: centerY,
-                radius: 18 * scaleFactor
-            });
-
-            // If fast-forwarding, advance simulation offset
             if (isFastForwarding) {
-                simTimeOffset += 0.8;
-                updateDateDisplayFromOffset();
+                simTimeOffset += 0.6;
+                const baseDate = new Date('2026-10-30T00:00:00');
+                simDate = new Date(baseDate.getTime() + simTimeOffset * 24 * 60 * 60 * 1000);
+                syncDateUI();
             }
 
-            // 2. Draw Orbits and Celestial Bodies
-            PLANETS.slice(1).forEach(p => {
-                const scaledOrbitRadius = p.orbitRadiusPx * scaleFactor;
+            const isDark = document.documentElement.classList.contains('dark');
+            const minDim = Math.min(canvasWidth, canvasHeight);
+            const baseScale = (minDim * 0.43) / MAX_ORBIT_BASE_RADIUS;
 
-                // Draw Orbit Track Line
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, scaledOrbitRadius, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-                ctx.lineWidth = 1;
-                ctx.setLineDash([3, 3]);
-                ctx.stroke();
-                ctx.setLineDash([]);
+            const originX = canvasWidth / 2 + cameraOffsetX;
+            const originY = canvasHeight / 2 + cameraOffsetY;
 
-                // Calculate Position based on speed and time offset
-                const angle = (simTimeOffset * p.speed * Math.PI) / 180;
-                const px = centerX + Math.cos(angle) * scaledOrbitRadius;
-                const py = centerY + Math.sin(angle) * scaledOrbitRadius;
+            renderedPlanetCoords = [];
 
-                // Visual planet sizing scale
-                let displaySize = Math.max(4, Math.log2(p.radiusKM) * 1.1) * Math.min(scaleFactor, 1.2);
+            // 1. Subtle Main Asteroid Belt Zone between Mars (1.524 AU) and Jupiter (5.204 AU)
+            const marsR = getSpaciousOrbitRadius(1.524, baseScale) * cameraZoom;
+            const jupR = getSpaciousOrbitRadius(5.204, baseScale) * cameraZoom;
+            const beltR = (marsR + jupR) * 0.48;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(originX, originY, beltR, 0, Math.PI * 2);
+            ctx.setLineDash([2, 8]);
+            ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.18)' : 'rgba(71, 85, 105, 0.2)';
+            ctx.lineWidth = Math.max(4, (jupR - marsR) * 0.18);
+            ctx.stroke();
+            ctx.restore();
 
-                // Draw Planet Body
+            if (showMapLabels && cameraZoom >= 0.85) {
+                ctx.font = '500 9px Inter, sans-serif';
+                ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(71, 85, 105, 0.65)';
+                ctx.textAlign = 'center';
+                ctx.fillText('ASTEROID BELT', originX, originY - beltR - 6);
+            }
+
+            // 2. Draw Sun at Origin
+            const sun = PLANETS[0];
+            const sunRadius = Math.max(12, Math.min(34, 15 * Math.pow(cameraZoom, 0.45)));
+
+            const sunGlow = ctx.createRadialGradient(originX, originY, sunRadius * 0.3, originX, originY, sunRadius * 2.8);
+            sunGlow.addColorStop(0, 'rgba(255, 159, 28, 0.7)');
+            sunGlow.addColorStop(0.5, 'rgba(255, 159, 28, 0.2)');
+            sunGlow.addColorStop(1, 'rgba(255, 159, 28, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+            ctx.arc(originX, originY, sunRadius * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = sun.color;
+            ctx.beginPath();
+            ctx.arc(originX, originY, sunRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (showMapLabels) {
+                ctx.fillStyle = '#070913';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Sun', originX, originY);
+            }
+
+            renderedPlanetCoords.push({
+                planet: sun,
+                x: originX,
+                y: originY,
+                hitRadius: sunRadius + 8
+            });
+
+            // 3. Draw Orbit Rings & Celestial Bodies (Mercury through Pluto)
+            for (let i = 1; i < PLANETS.length; i++) {
+                const planet = PLANETS[i];
+                const orbitR = getSpaciousOrbitRadius(planet.distSunAU, baseScale) * cameraZoom;
+
+                // Draw orbital ring (subtle dashed ring for Pluto to signify Kuiper Belt dwarf planet)
                 ctx.save();
                 ctx.beginPath();
-                ctx.arc(px, py, displaySize, 0, Math.PI * 2);
-                ctx.fillStyle = p.color;
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 8;
-                ctx.fill();
+                ctx.arc(originX, originY, orbitR, 0, Math.PI * 2);
+                if (planet.type === 'Dwarf Planet') {
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = isDark ? 'rgba(212, 163, 115, 0.28)' : 'rgba(180, 115, 60, 0.30)';
+                } else {
+                    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(71, 85, 105, 0.24)';
+                }
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
                 ctx.restore();
 
-                // Planet Name Label
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-                ctx.font = '10px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(p.name, px, py + displaySize + 12);
+                // Calculate orbital angle based on simulation offset
+                const angularSpeed = (2 * Math.PI) / planet.orbitalDays;
+                const initialPhase = planet.distSunAU * 2.1;
+                const angle = initialPhase + simTimeOffset * angularSpeed;
 
-                // Store hit box for interactivity
-                planetPositions.push({
-                    planet: p,
+                const px = originX + Math.cos(angle) * orbitR;
+                const py = originY + Math.sin(angle) * orbitR;
+
+                // Planet visual radius scaled comfortably with zoom
+                const baseDot = planet.type === 'Gas Giant' ? 8.5 : planet.type === 'Ice Giant' ? 7 : planet.type === 'Dwarf Planet' ? 4.2 : 5;
+                const dotRadius = Math.max(3.5, Math.min(18, baseDot * Math.pow(cameraZoom, 0.4)));
+
+                // Saturn Ring Detail
+                if (planet.id === 'saturn') {
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(-0.4);
+                    ctx.strokeStyle = 'rgba(244, 226, 133, 0.75)';
+                    ctx.lineWidth = Math.max(1.5, dotRadius * 0.28);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, dotRadius * 2.1, dotRadius * 0.65, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Planet Body
+                ctx.fillStyle = planet.color;
+                ctx.beginPath();
+                ctx.arc(px, py, dotRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Planet Label & AU indicator
+                if (showMapLabels && (cameraZoom >= 0.65 || planet.type === 'Gas Giant' || planet.id === 'earth' || planet.id === 'pluto')) {
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(planet.name, px + dotRadius + 6, py - (cameraZoom >= 1.4 ? 5 : 0));
+
+                    if (cameraZoom >= 1.4) {
+                        ctx.font = '400 9px Inter, sans-serif';
+                        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+                        ctx.fillText(`${planet.distSunAU} AU`, px + dotRadius + 6, py + 7);
+                    }
+                }
+
+                renderedPlanetCoords.push({
+                    planet: planet,
                     x: px,
                     y: py,
-                    radius: displaySize + 6
+                    hitRadius: Math.max(14, dotRadius + 8)
                 });
-            });
+            }
 
             requestAnimationFrame(drawSolarSystem);
         }
 
-        function handleCanvasClick(e) {
+        // Mouse & Touch Zoom / Pan / Click Handlers
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
             const rect = canvas.getBoundingClientRect();
-            const clickX = e.clientX - rect.left;
-            const clickY = e.clientY - rect.top;
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+            zoomMapBy(factor, mouseX, mouseY);
+        }, { passive: false });
 
-            // Check collision with planet positions
-            for (let item of planetPositions) {
-                const dist = Math.hypot(clickX - item.x, clickY - item.y);
-                if (dist <= item.radius) {
-                    openPlanetModal(item.planet);
-                    return;
+        canvas.addEventListener('mousedown', (e) => {
+            isDraggingMap = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragMovedDistance = 0;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            if (isDraggingMap) {
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                dragMovedDistance += Math.hypot(dx, dy);
+                cameraOffsetX += dx;
+                cameraOffsetY += dy;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                updateZoomUI();
+                return;
+            }
+
+            // Hover pointer detection
+            if (currentTab === 'tab-map') {
+                const hovered = renderedPlanetCoords.some(item => Math.hypot(mouseX - item.x, mouseY - item.y) <= item.hitRadius);
+                canvas.style.cursor = hovered ? 'pointer' : 'grab';
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (!isDraggingMap) return;
+            isDraggingMap = false;
+
+            // Only treat as planet click if mouse did not drag
+            if (dragMovedDistance < 6 && currentTab === 'tab-map') {
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                for (let i = renderedPlanetCoords.length - 1; i >= 0; i--) {
+                    const item = renderedPlanetCoords[i];
+                    if (Math.hypot(clickX - item.x, clickY - item.y) <= item.hitRadius) {
+                        openPlanetModal(item.planet);
+                        break;
+                    }
                 }
             }
-        }
+        });
 
-        function toggleFastForward() {
-            isFastForwarding = !isFastForwarding;
-            const btn = document.getElementById('ff-btn');
-            if (isFastForwarding) {
-                btn.className = 'px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-space-900 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md';
-                btn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause Fast-Forward`;
-                showToast('Fast-forward time activated');
-            } else {
-                btn.className = 'px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md';
-                btn.innerHTML = `<i data-lucide="fast-forward" class="w-3.5 h-3.5"></i> Fast-Forward Time`;
+        // Touch support for panning and tapping planets
+        let lastTouchDist = null;
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDraggingMap = true;
+                dragStartX = e.touches[0].clientX;
+                dragStartY = e.touches[0].clientY;
+                dragMovedDistance = 0;
+            } else if (e.touches.length === 2) {
+                isDraggingMap = false;
+                lastTouchDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
             }
-            lucide.createIcons();
-        }
+        }, { passive: true });
 
-        function onDateInputChange(dateStr) {
-            const baseDate = new Date('2026-10-30');
-            const newDate = new Date(dateStr);
-            const diffTime = newDate - baseDate;
-            simTimeOffset = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
-            updateDateDisplayFromOffset();
-            renderDistancesTable();
-            showToast(`Simulation updated to ${dateStr}`);
-        }
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1 && isDraggingMap) {
+                const dx = e.touches[0].clientX - dragStartX;
+                const dy = e.touches[0].clientY - dragStartY;
+                dragMovedDistance += Math.hypot(dx, dy);
+                cameraOffsetX += dx;
+                cameraOffsetY += dy;
+                dragStartX = e.touches[0].clientX;
+                dragStartY = e.touches[0].clientY;
+            } else if (e.touches.length === 2 && lastTouchDist) {
+                e.preventDefault();
+                const newDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                const rect = canvas.getBoundingClientRect();
+                const midX = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+                const midY = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+                zoomMapBy(newDist / lastTouchDist, midX, midY);
+                lastTouchDist = newDist;
+            }
+        }, { passive: false });
 
-        function resetDateToNow() {
-            simTimeOffset = 0;
-            isFastForwarding = false;
-            document.getElementById('sim-date-picker').value = '2026-10-30';
-            document.getElementById('distance-date-picker').value = '2026-10-30';
-            updateDateDisplayFromOffset();
-            renderDistancesTable();
-            showToast('Date reset to current time');
-        }
-
-        function updateDateDisplayFromOffset() {
-            const date = new Date('2026-10-30');
-            date.setDate(date.getDate() + Math.floor(simTimeOffset));
-            const formatted = date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-            
-            document.getElementById('current-sim-date-display').innerText = formatted;
-        }
+        canvas.addEventListener('touchend', (e) => {
+            lastTouchDist = null;
+            if (isDraggingMap && dragMovedDistance < 10 && e.changedTouches.length === 1) {
+                const rect = canvas.getBoundingClientRect();
+                const tapX = e.changedTouches[0].clientX - rect.left;
+                const tapY = e.changedTouches[0].clientY - rect.top;
+                for (let i = renderedPlanetCoords.length - 1; i >= 0; i--) {
+                    const item = renderedPlanetCoords[i];
+                    if (Math.hypot(tapX - item.x, tapY - item.y) <= item.hitRadius + 6) {
+                        openPlanetModal(item.planet);
+                        break;
+                    }
+                }
+            }
+            isDraggingMap = false;
+        });
 
         function focusRandomPlanet() {
-            const random = PLANETS[Math.floor(Math.random() * (PLANETS.length - 1)) + 1];
-            openPlanetModal(random);
+            const candidates = PLANETS.slice(1);
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            openPlanetModal(chosen);
         }
 
         // ==========================================
-        // VIEW 2: PLANET DISTANCES TABLE & LOGIC
+        // PLANET DETAIL MODAL
         // ==========================================
-        function setDistanceReference(ref) {
-            distanceReference = ref;
-            document.getElementById('ref-sun-btn').className = ref === 'Sun' 
-                ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-space-900 shadow-sm transition' 
-                : 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-            
-            document.getElementById('ref-earth-btn').className = ref === 'Earth' 
-                ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-space-900 shadow-sm transition' 
-                : 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-
-            renderDistancesTable();
-        }
-
-        function setDistanceUnit(unit) {
-            distanceUnit = unit;
-            document.getElementById('unit-km-btn').className = unit === 'KM' 
-                ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 shadow-sm transition' 
-                : 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-
-            document.getElementById('unit-mi-btn').className = unit === 'Mi' 
-                ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 shadow-sm transition' 
-                : 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-
-            document.getElementById('table-unit-header').innerText = unit;
-            renderDistancesTable();
-        }
-
-        function calculateCurrentDistances() {
-            const earthAngle = (simTimeOffset * PLANETS[3].speed * Math.PI) / 180;
-            const earthDistAU = 1.0;
-            const earthX = Math.cos(earthAngle) * earthDistAU;
-            const earthY = Math.sin(earthAngle) * earthDistAU;
-
-            return PLANETS.map(p => {
-                let currentAU = p.distSunAU;
-                
-                if (p.id === 'sun') {
-                    currentAU = distanceReference === 'Earth' ? 1.0 : 0.0;
-                } else if (distanceReference === 'Earth') {
-                    // Vector distance relative to Earth in 2D orbital space
-                    const angle = (simTimeOffset * p.speed * Math.PI) / 180;
-                    const px = Math.cos(angle) * p.distSunAU;
-                    const py = Math.sin(angle) * p.distSunAU;
-                    currentAU = Math.hypot(px - earthX, py - earthY);
-                }
-
-                const kmVal = currentAU * AU_TO_KM;
-                const miVal = kmVal * KM_TO_MI;
-
-                return {
-                    ...p,
-                    calcAU: currentAU,
-                    calcKM: kmVal,
-                    calcMi: miVal
-                };
-            });
-        }
-
-        function renderDistancesTable() {
-            const tbody = document.getElementById('distances-table-body');
-            tbody.innerHTML = '';
-
-            // Compute dynamic live distances & sort from closest to furthest
-            let data = calculateCurrentDistances();
-            data.sort((a, b) => a.calcAU - b.calcAU);
-
-            const maxAU = Math.max(...data.map(d => d.calcAU)) || 1;
-
-            data.forEach(item => {
-                const displayDist = distanceUnit === 'KM' 
-                    ? item.calcKM.toLocaleString('en-US', { maximumFractionDigits: 0 }) 
-                    : item.calcMi.toLocaleString('en-US', { maximumFractionDigits: 0 });
-
-                const proximityPct = Math.min(100, Math.max(8, (item.calcAU / maxAU) * 100));
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-space-700/40 transition border-b border-gray-800/40';
-                tr.innerHTML = `
-                    <td class="py-4 px-6 font-semibold text-white flex items-center gap-3">
-                        <span class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${item.color};"></span>
-                        ${item.name}
-                        <span class="text-[10px] text-gray-400 font-normal">(${item.type})</span>
-                    </td>
-                    <td class="py-4 px-6 text-right font-mono font-bold text-amber-400">
-                        ${displayDist} ${distanceUnit}
-                    </td>
-                    <td class="py-4 px-6 text-right font-mono text-gray-300">
-                        ${item.calcAU.toFixed(3)} AU
-                    </td>
-                    <td class="py-4 px-6">
-                        <div class="w-full bg-space-900 border border-gray-700 h-2 rounded-full overflow-hidden max-w-xs mx-auto">
-                            <div class="h-full rounded-full transition-all duration-300" style="width: ${proximityPct}%; background-color: ${item.color};"></div>
-                        </div>
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                        <button onclick='openPlanetModalById("${item.id}")' class="px-3 py-1 bg-space-700 hover:bg-space-600 text-gray-200 rounded-lg text-xs transition">
-                            Inspect
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // ==========================================
-        // VIEW 3: SIZE COMPARATOR TOOL
-        // ==========================================
-        function initComparatorSelects() {
-            const selectA = document.getElementById('select-object-a');
-            const selectB = document.getElementById('select-object-b');
-
-            selectA.innerHTML = '';
-            selectB.innerHTML = '';
-
-            PLANETS.forEach((p, idx) => {
-                const optionA = document.createElement('option');
-                optionA.value = p.id;
-                optionA.innerText = `${p.name} (${p.radiusKM.toLocaleString()} KM radius)`;
-                if (p.id === 'earth') optionA.selected = true;
-
-                const optionB = document.createElement('option');
-                optionB.value = p.id;
-                optionB.innerText = `${p.name} (${p.radiusKM.toLocaleString()} KM radius)`;
-                if (p.id === 'mars') optionB.selected = true;
-
-                selectA.appendChild(optionA);
-                selectB.appendChild(optionB);
-            });
-        }
-
-        function setComparatorUnit(unit) {
-            comparatorUnit = unit;
-            document.getElementById('comp-km-btn').className = unit === 'KM' 
-                ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 transition' 
-                : 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-
-            document.getElementById('comp-mi-btn').className = unit === 'Mi' 
-                ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 transition' 
-                : 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
-
-            renderSizeComparison();
-        }
-
-        function renderSizeComparison() {
-            const idA = document.getElementById('select-object-a').value;
-            const idB = document.getElementById('select-object-b').value;
-
-            const objA = PLANETS.find(p => p.id === idA);
-            const objB = PLANETS.find(p => p.id === idB);
-
-            if (!objA || !objB) return;
-
-            // Radii Conversion
-            const radiusA = comparatorUnit === 'KM' ? objA.radiusKM : objA.radiusKM * KM_TO_MI;
-            const radiusB = comparatorUnit === 'KM' ? objB.radiusKM : objB.radiusKM * KM_TO_MI;
-
-            document.getElementById('object-a-radius').innerText = `${radiusA.toLocaleString('en-US', {maximumFractionDigits:1})} ${comparatorUnit}`;
-            document.getElementById('object-b-radius').innerText = `${radiusB.toLocaleString('en-US', {maximumFractionDigits:1})} ${comparatorUnit}`;
-
-            document.getElementById('visual-name-a').innerText = objA.name;
-            document.getElementById('visual-name-b').innerText = objB.name;
-
-            // Render Scaled Visual Circles
-            const circleA = document.getElementById('visual-circle-a');
-            const circleB = document.getElementById('visual-circle-b');
-
-            // Ratio calculation
-            const maxRadius = Math.max(objA.radiusKM, objB.radiusKM);
-            const sizePxA = Math.max(24, Math.min(220, (objA.radiusKM / maxRadius) * 220));
-            const sizePxB = Math.max(24, Math.min(220, (objB.radiusKM / maxRadius) * 220));
-
-            circleA.style.width = `${sizePxA}px`;
-            circleA.style.height = `${sizePxA}px`;
-            circleA.style.backgroundColor = objA.color;
-
-            circleB.style.width = `${sizePxB}px`;
-            circleB.style.height = `${sizePxB}px`;
-            circleB.style.backgroundColor = objB.color;
-
-            // Compute comparison ratio
-            const ratio = (objA.radiusKM / objB.radiusKM).toFixed(2);
-            const volumeRatio = Math.pow(objA.radiusKM / objB.radiusKM, 3).toFixed(1);
-
-            let insightHtml = '';
-            if (objA.id === objB.id) {
-                insightHtml = `You are comparing <strong>${objA.name}</strong> to itself. Their scales and volumes are identical!`;
-            } else if (ratio > 1) {
-                insightHtml = `<strong>${objA.name}</strong> is approximately <strong>${ratio}x larger</strong> in radius than ${objB.name}, and could fit about <strong>${Number(volumeRatio).toLocaleString()}</strong> ${objB.name}(s) inside its volume!`;
-            } else {
-                const inverseRatio = (1 / ratio).toFixed(2);
-                insightHtml = `<strong>${objA.name}</strong> is approximately <strong>${inverseRatio}x smaller</strong> in radius than ${objB.name}.`;
-            }
-
-            document.getElementById('comparator-insight-text').innerHTML = insightHtml;
-        }
-
-        // ==========================================
-        // PLANET DETAIL MODAL POPUP SYSTEM
-        // ==========================================
-        function openPlanetModalById(id) {
-            const planet = PLANETS.find(p => p.id === id);
-            if (planet) openPlanetModal(planet);
-        }
-
         function openPlanetModal(planet) {
-            selectedPlanetForModal = planet;
-            const modal = document.getElementById('planet-detail-modal');
-            const card = document.getElementById('planet-modal-card');
-
-            document.getElementById('modal-planet-title').innerText = planet.name;
-            document.getElementById('modal-planet-type').innerText = planet.type;
-            document.getElementById('modal-planet-desc').innerText = planet.desc;
-            document.getElementById('modal-planet-radius').innerText = `${planet.radiusKM.toLocaleString()} KM`;
-            document.getElementById('modal-planet-dist-sun').innerText = `${planet.distSunAU} AU`;
-            document.getElementById('modal-planet-period').innerText = planet.orbitalDays > 0 ? `${planet.orbitalDays} Days` : 'N/A';
-            document.getElementById('modal-planet-moons').innerText = `${planet.moons} Moon(s)`;
-
+            selectedModalPlanet = planet;
+            document.getElementById('modal-planet-title').textContent = planet.name;
+            document.getElementById('modal-planet-type').textContent = planet.type;
+            document.getElementById('modal-planet-desc').textContent = planet.desc;
             document.getElementById('modal-planet-color').style.backgroundColor = planet.color;
             document.getElementById('modal-glow-bg').style.backgroundColor = planet.color;
 
+            document.getElementById('modal-planet-radius').textContent = `${planet.radiusKM.toLocaleString()} KM`;
+            const distKM = Math.round(planet.distSunAU * AU_TO_KM);
+            document.getElementById('modal-planet-dist-sun').textContent = planet.distSunAU === 0
+                ? '0 KM (Center)'
+                : `${(distKM / 1e6).toFixed(1)}M KM (${planet.distSunAU} AU)`;
+            document.getElementById('modal-planet-period').textContent = planet.orbitalDays === 0
+                ? 'Galactic Orbit'
+                : `${planet.orbitalDays.toLocaleString()} Days`;
+            document.getElementById('modal-planet-moons').textContent = planet.moons === 1
+                ? '1 Moon'
+                : `${planet.moons} Moons`;
+
+            const modal = document.getElementById('planet-detail-modal');
+            const card = document.getElementById('planet-modal-card');
             modal.classList.remove('hidden');
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 modal.classList.remove('opacity-0');
                 card.classList.remove('scale-95');
-                card.classList.add('scale-100');
-            }, 10);
-        }
-
-        function closeModalPlanetModal() {
-            closePlanetModal();
+            });
         }
 
         function closePlanetModal() {
             const modal = document.getElementById('planet-detail-modal');
             const card = document.getElementById('planet-modal-card');
-            card.classList.remove('scale-100');
-            card.classList.add('scale-95');
             modal.classList.add('opacity-0');
+            card.classList.add('scale-95');
             setTimeout(() => {
                 modal.classList.add('hidden');
             }, 200);
         }
 
         function inspectInComparator() {
-            if (!selectedPlanetForModal) return;
-            document.getElementById('select-object-a').value = selectedPlanetForModal.id;
+            if (!selectedModalPlanet) return;
+            const targetId = selectedModalPlanet.id;
             closePlanetModal();
             switchTab('tab-comparator');
-            renderSizeComparison();
+            const selectA = document.getElementById('select-object-a');
+            const selectB = document.getElementById('select-object-b');
+            if (selectA && selectB) {
+                selectA.value = targetId;
+                if (targetId === 'earth') {
+                    selectB.value = 'mars';
+                } else {
+                    selectB.value = 'earth';
+                }
+                renderSizeComparison();
+            }
         }
 
         // ==========================================
-        // GLOBAL SEARCH HANDLER
+        // PLANET DISTANCES TABLE LOGIC
+        // ==========================================
+        function setDistanceReference(ref) {
+            distanceReference = ref;
+            const sunBtn = document.getElementById('ref-sun-btn');
+            const earthBtn = document.getElementById('ref-earth-btn');
+            if (ref === 'Sun') {
+                sunBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-space-900 shadow-sm transition';
+                earthBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+            } else {
+                earthBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-space-900 shadow-sm transition';
+                sunBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+            }
+            renderDistancesTable();
+        }
+
+        function setDistanceUnit(unit) {
+            distanceUnit = unit;
+            const kmBtn = document.getElementById('unit-km-btn');
+            const miBtn = document.getElementById('unit-mi-btn');
+            if (unit === 'KM') {
+                kmBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 shadow-sm transition';
+                miBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+            } else {
+                miBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 shadow-sm transition';
+                kmBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+            }
+            document.getElementById('table-unit-header').textContent = unit;
+            renderDistancesTable();
+        }
+
+        function calculatePlanetPositionAU(planet) {
+            if (planet.distSunAU === 0) return { x: 0, y: 0 };
+            const angularSpeed = (2 * Math.PI) / planet.orbitalDays;
+            const initialPhase = planet.distSunAU * 2.1;
+            const angle = initialPhase + simTimeOffset * angularSpeed;
+            return {
+                x: Math.cos(angle) * planet.distSunAU,
+                y: Math.sin(angle) * planet.distSunAU
+            };
+        }
+
+        function renderDistancesTable() {
+            const tbody = document.getElementById('distances-table-body');
+            if (!tbody) return;
+
+            const refBody = distanceReference === 'Earth'
+                ? PLANETS.find(p => p.id === 'earth')
+                : PLANETS[0];
+            const refPos = calculatePlanetPositionAU(refBody);
+
+            const rows = PLANETS.map(planet => {
+                const pos = calculatePlanetPositionAU(planet);
+                const distAU = Math.hypot(pos.x - refPos.x, pos.y - refPos.y);
+                const distKM = distAU * AU_TO_KM;
+                const displayVal = distanceUnit === 'KM' ? distKM : distKM * KM_TO_MI;
+                return {
+                    planet,
+                    distAU,
+                    displayVal
+                };
+            }).sort((a, b) => a.distAU - b.distAU);
+
+            const maxAU = Math.max(...rows.map(r => r.distAU), 1);
+
+            tbody.innerHTML = rows.map(row => {
+                const pct = Math.min(100, Math.round((row.distAU / maxAU) * 100));
+                const formattedDist = row.distAU === 0
+                    ? `0 ${distanceUnit} (Origin)`
+                    : `${Math.round(row.displayVal).toLocaleString()} ${distanceUnit}`;
+
+                return `
+                    <tr class="hover:bg-space-700/40 transition">
+                        <td class="py-3.5 px-6 flex items-center gap-3">
+                            <span class="w-4 h-4 rounded-full shrink-0 border border-white/20" style="background-color: ${row.planet.color}"></span>
+                            <div>
+                                <div class="font-bold text-white">${row.planet.name}</div>
+                                <div class="text-[10px] text-gray-400">${row.planet.type}</div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-6 text-right font-mono font-semibold text-amber-400">
+                            ${formattedDist}
+                        </td>
+                        <td class="py-3.5 px-6 text-right font-mono text-gray-300">
+                            ${row.distAU.toFixed(3)} AU
+                        </td>
+                        <td class="py-3.5 px-6">
+                            <div class="w-full max-w-[140px] mx-auto bg-space-900 rounded-full h-2 overflow-hidden border border-gray-800">
+                                <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${row.planet.color}"></div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-6 text-right">
+                            <button onclick="openPlanetModal(PLANETS.find(p => p.id === '${row.planet.id}'))" class="px-3 py-1 bg-space-900 hover:bg-space-700 border border-gray-700 rounded-lg text-[11px] font-semibold text-gray-200 transition">
+                                Details
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // SIZE COMPARATOR TOOL LOGIC
+        // ==========================================
+        function populateComparatorDropdowns() {
+            const selectA = document.getElementById('select-object-a');
+            const selectB = document.getElementById('select-object-b');
+            if (!selectA || !selectB) return;
+
+            const optionsHTML = PLANETS.map(p =>
+                `<option value="${p.id}">${p.name} (${p.type})</option>`
+            ).join('');
+
+            selectA.innerHTML = optionsHTML;
+            selectB.innerHTML = optionsHTML;
+
+            selectA.value = 'earth';
+            selectB.value = 'mars';
+        }
+
+        function setComparatorUnit(unit) {
+            comparatorUnit = unit;
+            const kmBtn = document.getElementById('comp-km-btn');
+            const miBtn = document.getElementById('comp-mi-btn');
+            if (unit === 'KM') {
+                kmBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 transition';
+                miBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+            } else {
+                miBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-space-900 transition';
+                kmBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+            }
+            renderSizeComparison();
+        }
+
+        // Generates stylized vector sketch SVG artwork for each celestial object while preserving its designated color
+        function getPlanetSketchSVG(planet, sizePx, uid) {
+            const c = planet.color;
+            const clipId = `planet-clip-${uid}-${planet.id}`;
+            const glowId = `planet-glow-${uid}-${planet.id}`;
+            let details = '';
+
+            switch (planet.id) {
+                case 'sun':
+                    details = `
+                        <circle cx="50" cy="50" r="46" fill="url(#${glowId})" opacity="0.45"/>
+                        <path d="M50 2 L50 8 M50 92 L50 98 M2 50 L8 50 M92 50 L98 50 M16 16 L21 21 M79 79 L84 84 M84 16 L79 21 M21 79 L16 84" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="38" cy="36" r="5" fill="#FFF3B0" opacity="0.5"/>
+                        <path d="M24 58 Q38 48 52 60 T76 54" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+                        <path d="M30 72 Q46 66 64 74" fill="none" stroke="#B45309" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                    `;
+                    break;
+                case 'mercury':
+                    details = `
+                        <circle cx="36" cy="34" r="7" fill="none" stroke="#475569" stroke-width="1.6"/>
+                        <circle cx="62" cy="44" r="9" fill="none" stroke="#475569" stroke-width="1.6"/>
+                        <circle cx="44" cy="66" r="6" fill="none" stroke="#475569" stroke-width="1.6"/>
+                        <circle cx="28" cy="55" r="3.5" fill="#64748B" opacity="0.55"/>
+                        <circle cx="66" cy="68" r="4" fill="#64748B" opacity="0.55"/>
+                        <path d="M33 32 A7 7 0 0 1 40 31" fill="none" stroke="#F8FAFC" stroke-width="1.2" opacity="0.6"/>
+                    `;
+                    break;
+                case 'venus':
+                    details = `
+                        <path d="M12 36 Q35 26 55 36 T88 32" fill="none" stroke="#FFFBEB" stroke-width="2.2" opacity="0.55"/>
+                        <path d="M10 52 Q32 62 56 50 T90 54" fill="none" stroke="#9A3412" stroke-width="2" opacity="0.45"/>
+                        <path d="M16 68 Q40 58 62 68 T86 64" fill="none" stroke="#FFFBEB" stroke-width="2" opacity="0.5"/>
+                        <path d="M24 24 Q48 18 74 25" fill="none" stroke="#9A3412" stroke-width="1.6" opacity="0.4"/>
+                    `;
+                    break;
+                case 'earth':
+                    details = `
+                        <path d="M24 28 Q36 22 44 30 Q48 38 38 44 Q28 46 22 36 Z" fill="#84CC16" stroke="#1E293B" stroke-width="1.3" opacity="0.9"/>
+                        <path d="M54 24 Q68 20 76 30 Q74 42 64 44 Q56 40 54 24 Z" fill="#84CC16" stroke="#1E293B" stroke-width="1.3" opacity="0.9"/>
+                        <path d="M40 52 Q52 48 58 60 Q54 74 44 76 Q36 66 40 52 Z" fill="#84CC16" stroke="#1E293B" stroke-width="1.3" opacity="0.9"/>
+                        <path d="M16 44 Q34 40 50 45" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                        <path d="M48 66 Q66 62 82 67" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                        <path d="M34 15 Q50 18 66 15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+                    `;
+                    break;
+                case 'mars':
+                    details = `
+                        <ellipse cx="50" cy="14" rx="14" ry="4.5" fill="#F8FAFC" opacity="0.85"/>
+                        <path d="M24 48 Q46 42 68 50" fill="none" stroke="#7F1D1D" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+                        <circle cx="34" cy="34" r="5" fill="#991B1B" opacity="0.45"/>
+                        <circle cx="64" cy="64" r="7" fill="none" stroke="#7F1D1D" stroke-width="1.5" opacity="0.6"/>
+                        <circle cx="42" cy="70" r="3.5" fill="#991B1B" opacity="0.45"/>
+                    `;
+                    break;
+                case 'jupiter':
+                    details = `
+                        <rect x="8" y="24" width="84" height="6" fill="#B45309" opacity="0.45"/>
+                        <rect x="6" y="38" width="88" height="8" fill="#78350F" opacity="0.5"/>
+                        <rect x="6" y="54" width="88" height="7" fill="#B45309" opacity="0.45"/>
+                        <rect x="10" y="68" width="80" height="5" fill="#78350F" opacity="0.4"/>
+                        <ellipse cx="63" cy="58" rx="9" ry="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.3"/>
+                        <path d="M12 33 Q48 31 88 33" fill="none" stroke="#FFFBEB" stroke-width="1.4" opacity="0.65"/>
+                    `;
+                    break;
+                case 'saturn':
+                    // Saturn includes outer sketch rings around the planet sphere
+                    return `
+                        <svg width="${Math.round(sizePx * 1.45)}" height="${sizePx}" viewBox="0 0 145 100" class="overflow-visible drop-shadow-xl">
+                            <defs>
+                                <clipPath id="${clipId}">
+                                    <circle cx="72.5" cy="50" r="34"/>
+                                </clipPath>
+                            </defs>
+                            <!-- Back Ring Arc -->
+                            <path d="M 22 61 A 56 16 -16 0 1 123 39" fill="none" stroke="${c}" stroke-width="7" opacity="0.55"/>
+                            <path d="M 28 59 A 48 13 -16 0 1 117 41" fill="none" stroke="#92400E" stroke-width="1.5" opacity="0.5"/>
+                            <!-- Planet Body -->
+                            <circle cx="72.5" cy="50" r="34" fill="${c}"/>
+                            <g clip-path="url(#${clipId})">
+                                <rect x="36" y="34" width="74" height="5" fill="#B45309" opacity="0.35"/>
+                                <rect x="36" y="48" width="74" height="6" fill="#92400E" opacity="0.35"/>
+                                <rect x="36" y="62" width="74" height="4" fill="#B45309" opacity="0.3"/>
+                                <path d="M 88 20 A 34 34 0 0 1 88 80 A 26 34 0 0 0 88 20 Z" fill="#000000" opacity="0.22"/>
+                            </g>
+                            <circle cx="72.5" cy="50" r="34" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                            <!-- Front Ring Arc -->
+                            <path d="M 123 39 A 56 16 -16 0 1 22 61" fill="none" stroke="${c}" stroke-width="7.5" opacity="0.85"/>
+                            <path d="M 118 41 A 49 13.5 -16 0 1 27 59" fill="none" stroke="#78350F" stroke-width="1.4" opacity="0.6"/>
+                        </svg>
+                    `;
+                case 'uranus':
+                    details = `
+                        <path d="M22 34 Q50 38 78 34" fill="none" stroke="#E0F2FE" stroke-width="2" opacity="0.6"/>
+                        <path d="M18 52 Q50 56 82 52" fill="none" stroke="#0284C7" stroke-width="2" opacity="0.45"/>
+                        <path d="M26 68 Q50 72 74 68" fill="none" stroke="#E0F2FE" stroke-width="1.8" opacity="0.55"/>
+                        <ellipse cx="50" cy="50" rx="14" ry="44" transform="rotate(18 50 50)" fill="none" stroke="#BAE6FD" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.7"/>
+                    `;
+                    break;
+                case 'neptune':
+                    details = `
+                        <path d="M14 34 Q42 28 84 36" fill="none" stroke="#BAE6FD" stroke-width="2" opacity="0.55"/>
+                        <path d="M12 50 Q48 56 88 48" fill="none" stroke="#1E3A8A" stroke-width="2.5" opacity="0.55"/>
+                        <ellipse cx="38" cy="58" rx="8" ry="5" fill="#172554" stroke="#60A5FA" stroke-width="1.2" opacity="0.8"/>
+                        <path d="M22 72 Q52 68 78 73" fill="none" stroke="#BAE6FD" stroke-width="1.8" opacity="0.5"/>
+                    `;
+                    break;
+                case 'pluto':
+                    details = `
+                        <!-- Tombaugh Regio (Heart Glacier) -->
+                        <path d="M50 66 C36 56 34 42 44 42 C48 42 50 46 50 46 C50 46 52 42 56 42 C66 42 64 56 50 66 Z" fill="#FEF3C7" stroke="#92400E" stroke-width="1.2" opacity="0.85"/>
+                        <circle cx="30" cy="36" r="4.5" fill="none" stroke="#78350F" stroke-width="1.4" opacity="0.6"/>
+                        <circle cx="68" cy="34" r="3.5" fill="#78350F" opacity="0.4"/>
+                    `;
+                    break;
+            }
+
+            return `
+                <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 100 100" class="drop-shadow-xl">
+                    <defs>
+                        <clipPath id="${clipId}">
+                            <circle cx="50" cy="50" r="46"/>
+                        </clipPath>
+                        <radialGradient id="${glowId}" cx="35%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="${c}" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Base Designated Planet Color Circle -->
+                    <circle cx="50" cy="50" r="46" fill="${c}"/>
+                    <!-- Planet Sketch Artwork Clipped to Circle -->
+                    <g clip-path="url(#${clipId})">
+                        ${details}
+                        <!-- Subtle 3D Spherical Shading -->
+                        <circle cx="50" cy="50" r="46" fill="url(#${glowId})"/>
+                        ${planet.id !== 'sun' ? `<path d="M 68 8 A 46 46 0 0 1 68 92 A 36 46 0 0 0 68 8 Z" fill="#000000" opacity="0.22"/>` : ''}
+                    </g>
+                    <!-- Crisp Sketch Outline -->
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
+                </svg>
+            `;
+        }
+
+        function renderSizeComparison() {
+            const selectA = document.getElementById('select-object-a');
+            const selectB = document.getElementById('select-object-b');
+            if (!selectA || !selectB) return;
+
+            const objA = PLANETS.find(p => p.id === selectA.value) || PLANETS[3];
+            const objB = PLANETS.find(p => p.id === selectB.value) || PLANETS[4];
+
+            const radA = comparatorUnit === 'KM' ? objA.radiusKM : objA.radiusKM * KM_TO_MI;
+            const radB = comparatorUnit === 'KM' ? objB.radiusKM : objB.radiusKM * KM_TO_MI;
+
+            document.getElementById('object-a-radius').textContent = `${Math.round(radA).toLocaleString()} ${comparatorUnit}`;
+            document.getElementById('object-b-radius').textContent = `${Math.round(radB).toLocaleString()} ${comparatorUnit}`;
+
+            document.getElementById('visual-name-a').textContent = objA.name;
+            document.getElementById('visual-name-b').textContent = objB.name;
+
+            const maxCirclePx = 190;
+            const maxRadius = Math.max(objA.radiusKM, objB.radiusKM);
+            const sizeA = Math.max(18, Math.round((objA.radiusKM / maxRadius) * maxCirclePx));
+            const sizeB = Math.max(18, Math.round((objB.radiusKM / maxRadius) * maxCirclePx));
+
+            const circleA = document.getElementById('visual-circle-a');
+            const circleB = document.getElementById('visual-circle-b');
+
+            circleA.innerHTML = getPlanetSketchSVG(objA, sizeA, 'a');
+            circleB.innerHTML = getPlanetSketchSVG(objB, sizeB, 'b');
+
+            const larger = objA.radiusKM >= objB.radiusKM ? objA : objB;
+            const smaller = objA.radiusKM >= objB.radiusKM ? objB : objA;
+            const radiusRatio = (larger.radiusKM / smaller.radiusKM).toFixed(2);
+            const volumeRatio = Math.pow(larger.radiusKM / smaller.radiusKM, 3);
+            const formattedVol = volumeRatio >= 100
+                ? Math.round(volumeRatio).toLocaleString()
+                : volumeRatio.toFixed(1);
+
+            const insightEl = document.getElementById('comparator-insight-text');
+            if (objA.id === objB.id) {
+                insightEl.innerHTML = `<strong class="text-white">${objA.name}</strong> has an identical radius of <strong class="text-amber-400">${Math.round(radA).toLocaleString()} ${comparatorUnit}</strong> (1.00× scale).`;
+            } else {
+                insightEl.innerHTML = `<strong class="text-white">${larger.name}</strong> has a radius <strong class="text-amber-400">${radiusRatio}× larger</strong> than <strong class="text-white">${smaller.name}</strong>. Approximately <strong class="text-teal-400">${formattedVol}</strong> spheres of ${smaller.name} would fit inside ${larger.name} by volume.`;
+            }
+        }
+
+        // ==========================================
+        // GLOBAL SEARCH BAR
         // ==========================================
         function handleGlobalSearch(query) {
             const resultsBox = document.getElementById('search-results');
-            if (!query.trim()) {
+            const q = query.trim().toLowerCase();
+            if (!q) {
                 resultsBox.classList.add('hidden');
                 return;
             }
 
-            const matches = PLANETS.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.type.toLowerCase().includes(query.toLowerCase()));
-            resultsBox.innerHTML = '';
+            const matches = PLANETS.filter(p =>
+                p.name.toLowerCase().includes(q) || p.type.toLowerCase().includes(q)
+            );
 
             if (matches.length === 0) {
-                resultsBox.innerHTML = `<div class="px-4 py-2 text-xs text-gray-400">No objects found</div>`;
+                resultsBox.innerHTML = `<div class="px-4 py-2 text-xs text-gray-400">No matching celestial objects</div>`;
             } else {
-                matches.forEach(p => {
-                    const div = document.createElement('div');
-                    div.className = 'px-4 py-2 hover:bg-space-700 cursor-pointer flex items-center justify-between text-xs transition';
-                    div.innerHTML = `
-                        <span class="font-semibold text-white flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full" style="background:${p.color}"></span> ${p.name}
+                resultsBox.innerHTML = matches.map(p => `
+                    <button onclick="selectSearchResult('${p.id}')" class="w-full text-left px-4 py-2 hover:bg-space-700 flex items-center justify-between text-xs transition">
+                        <span class="flex items-center gap-2 font-semibold text-white">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${p.color}"></span>
+                            ${p.name}
                         </span>
                         <span class="text-[10px] text-gray-400">${p.type}</span>
-                    `;
-                    div.onclick = () => {
-                        openPlanetModal(p);
-                        resultsBox.classList.add('hidden');
-                        document.getElementById('global-search').value = '';
-                    };
-                    resultsBox.appendChild(div);
-                });
+                    </button>
+                `).join('');
             }
-
             resultsBox.classList.remove('hidden');
         }
 
-        // ==========================================
-        // TOAST NOTIFICATIONS
-        // ==========================================
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'bg-space-800 border border-gray-700 text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-2xl flex items-center gap-2 transform translate-y-4 opacity-0 transition duration-300';
-            toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-amber-400"></i> ${message}`;
-            
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            setTimeout(() => {
-                toast.classList.remove('translate-y-4', 'opacity-0');
-            }, 10);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 2500);
+        function selectSearchResult(planetId) {
+            const planet = PLANETS.find(p => p.id === planetId);
+            document.getElementById('search-results').classList.add('hidden');
+            document.getElementById('global-search').value = '';
+            if (planet) openPlanetModal(planet);
         }
+
+        // ==========================================
+        // WINDOW INITIALIZATION
+        // ==========================================
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            lucide.createIcons();
+            populateComparatorDropdowns();
+            renderDistancesTable();
+            renderSizeComparison();
+            syncDateUI();
+            updateZoomUI();
+            resizeCanvas();
+            drawSolarSystem();
+        };
     </script>
 </body>
-</html> 
+</html>
